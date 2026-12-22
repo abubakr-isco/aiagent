@@ -21,7 +21,7 @@ services:
     environment:
       DATABASE_URL: postgresql://trading:${POSTGRES_PASSWORD}@db:5432/trading
       DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
-    volumes: [./data:/app/data:ro]
+    volumes: ["./data:/app/data:ro", "static:/app/backend/staticfiles"]
     depends_on: { db: { condition: service_healthy } }
     ports: ["127.0.0.1:8000:8000"]
 
@@ -37,7 +37,9 @@ services:
   frontend:
     build: { context: ., dockerfile: deployment/Dockerfile.frontend }
     depends_on: [backend]
-    ports: ["127.0.0.1:8080:80"]
+    volumes: ["static:/usr/share/nginx/static:ro"]
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:80"]
 
 volumes:
   pgdata:
+  static:

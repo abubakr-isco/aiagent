@@ -5,7 +5,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY trading_engine ./trading_engine
 COPY backend ./backend
-RUN useradd --create-home --uid 10001 app && mkdir -p /app/data && chown -R app /app
+RUN useradd --create-home --uid 10001 app && mkdir -p /app/data /app/backend/staticfiles && chown -R app /app
 USER app
 WORKDIR /app/backend
 EXPOSE 8000
