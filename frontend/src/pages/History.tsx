@@ -4,18 +4,19 @@ import type { Metrics, Paged, TradeRow } from "../api";
 import { Empty, ErrorNote, Section, Side, Status } from "../components/ui";
 import { money, price, signed, time, tone } from "../format";
 import { usePoll } from "../hooks";
+import { ru } from "../ru";
 
 export function MetricsRow({ m, currency = "" }: { m: Metrics | null | undefined; currency?: string }) {
   if (!m) return null;
   return (
     <div className="ledger ledger-small">
-      <div><span>Trades</span><strong>{m.trades}</strong></div>
-      <div><span>Win rate</span><strong>{m.win_rate.toFixed(1)}%</strong></div>
-      <div><span>Profit factor</span><strong>{m.profit_factor === null ? "–" : m.profit_factor.toFixed(2)}</strong></div>
-      <div><span>Expectancy</span><strong className={tone(m.expectancy)}>{signed(m.expectancy)} {currency}</strong><small>{m.expectancy_r === null ? "" : `${signed(m.expectancy_r, 2)} R`}</small></div>
-      <div><span>Average win / loss</span><strong>{money(m.avg_win)} / {money(m.avg_loss)}</strong></div>
-      <div><span>Max drawdown</span><strong>{money(m.max_drawdown)}</strong><small>{m.max_drawdown_pct === null ? "" : `${m.max_drawdown_pct.toFixed(2)}%`}</small></div>
-      <div><span>Net result</span><strong className={tone(m.net_profit)}>{signed(m.net_profit)}</strong><small>costs {money(m.total_costs)}</small></div>
+      <div><span>Сделки</span><strong>{m.trades}</strong></div>
+      <div><span>Доля прибыльных</span><strong>{m.win_rate.toFixed(1)}%</strong></div>
+      <div><span>Профит-фактор</span><strong>{m.profit_factor === null ? "–" : m.profit_factor.toFixed(2)}</strong></div>
+      <div><span>Матожидание</span><strong className={tone(m.expectancy)}>{signed(m.expectancy)} {currency}</strong><small>{m.expectancy_r === null ? "" : `${signed(m.expectancy_r, 2)} R`}</small></div>
+      <div><span>Средняя прибыль / убыток</span><strong>{money(m.avg_win)} / {money(m.avg_loss)}</strong></div>
+      <div><span>Макс. просадка</span><strong>{money(m.max_drawdown)}</strong><small>{m.max_drawdown_pct === null ? "" : `${m.max_drawdown_pct.toFixed(2)}%`}</small></div>
+      <div><span>Чистый результат</span><strong className={tone(m.net_profit)}>{signed(m.net_profit)}</strong><small>издержки {money(m.total_costs)}</small></div>
     </div>
   );
 }
@@ -34,24 +35,24 @@ export default function History() {
 
   return (
     <>
-      <div className="tabs" role="tablist" aria-label="Account type">
+      <div className="tabs" role="tablist" aria-label="Тип счёта">
         {(["DEMO", "LIVE"] as const).map((s) => (
           <button key={s} role="tab" aria-selected={source === s} className={source === s ? "active" : ""} onClick={() => setSource(s)}>
-            {s === "DEMO" ? "Demo account" : "Live account"}
+            {s === "DEMO" ? "Демо-счёт" : "Реальный счёт"}
           </button>
         ))}
       </div>
-      <Section title="Performance" aside={
-        <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as "symbol" | "strategy")} aria-label="Group by">
-          <option value="symbol">By symbol</option><option value="strategy">By strategy</option>
+      <Section title="Результаты" aside={
+        <select value={groupBy} onChange={(e) => setGroupBy(e.target.value as "symbol" | "strategy")} aria-label="Группировка">
+          <option value="symbol">По символам</option><option value="strategy">По стратегиям</option>
         </select>
       }>
-        <p className="muted">Closed trades only. Demo, live and backtest results are always reported separately.</p>
+        <p className="muted">Только закрытые сделки. Демо, реальный счёт и бэктесты всегда считаются отдельно.</p>
         <ErrorNote error={report.error} />
         <MetricsRow m={report.data?.overall} />
         {report.data?.groups && Object.keys(report.data.groups).length > 0 && (
           <table className="table table-compact">
-            <thead><tr><th>{groupBy === "symbol" ? "Symbol" : "Strategy"}</th><th className="num">Trades</th><th className="num">Win rate</th><th className="num">Profit factor</th><th className="num">Expectancy R</th><th className="num">Net</th></tr></thead>
+            <thead><tr><th>{groupBy === "symbol" ? "Символ" : "Стратегия"}</th><th className="num">Сделки</th><th className="num">Доля прибыльных</th><th className="num">Профит-фактор</th><th className="num">Матожидание, R</th><th className="num">Итог</th></tr></thead>
             <tbody>
               {Object.entries(report.data.groups).map(([k, m]) => (
                 <tr key={k}><td>{k}</td><td className="num">{m.trades}</td><td className="num">{m.win_rate.toFixed(1)}%</td>
@@ -62,15 +63,15 @@ export default function History() {
           </table>
         )}
       </Section>
-      <Section title="Orders and trades">
+      <Section title="Ордера и сделки">
         <ErrorNote error={trades.error} />
-        {trades.data?.results.length === 0 && <Empty>No orders on the {source.toLowerCase()} account yet.</Empty>}
+        {trades.data?.results.length === 0 && <Empty>{source === "DEMO" ? "На демо-счёте" : "На реальном счёте"} ордеров пока нет.</Empty>}
         {trades.data && trades.data.results.length > 0 && (
           <div className="scroll-x">
             <table className="table">
               <thead>
-                <tr><th>Created</th><th>Symbol</th><th>Side</th><th className="num">Lots</th><th className="num">Entry</th><th className="num">Exit</th>
-                  <th className="num">Commission + swap</th><th className="num">P&amp;L</th><th>Exit reason</th><th>Status</th></tr>
+                <tr><th>Создан</th><th>Символ</th><th>Направление</th><th className="num">Лоты</th><th className="num">Вход</th><th className="num">Выход</th>
+                  <th className="num">Комиссия + своп</th><th className="num">Прибыль</th><th>Причина выхода</th><th>Статус</th></tr>
               </thead>
               <tbody>
                 {trades.data.results.map((t) => (
@@ -78,8 +79,8 @@ export default function History() {
                     <td>{time(t.created_at)}</td><td>{t.symbol}</td><td><Side side={t.side} /></td>
                     <td className="num">{t.filled_volume || t.requested_volume}</td><td className="num">{price(t.fill_price)}</td><td className="num">{price(t.exit_price)}</td>
                     <td className="num">{money(t.commission + t.swap)}</td>
-                    <td className={`num ${tone(t.realized_pnl ?? t.unrealized_pnl)}`}>{signed(t.realized_pnl ?? t.unrealized_pnl)}{t.realized_pnl === null && t.unrealized_pnl !== null ? " open" : ""}</td>
-                    <td>{t.close_reason || (t.status === "REJECTED" ? t.message : "–")}</td><td><Status value={t.status} /></td>
+                    <td className={`num ${tone(t.realized_pnl ?? t.unrealized_pnl)}`}>{signed(t.realized_pnl ?? t.unrealized_pnl)}{t.realized_pnl === null && t.unrealized_pnl !== null ? " (открыта)" : ""}</td>
+                    <td>{ru(t.close_reason) || (t.status === "REJECTED" ? t.message : "–")}</td><td><Status value={t.status} /></td>
                   </tr>
                 ))}
               </tbody>

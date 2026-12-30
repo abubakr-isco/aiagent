@@ -7,6 +7,7 @@ import { Symbols } from "../components/Symbols";
 import { Confirm, ErrorNote, Section } from "../components/ui";
 import { ago, money } from "../format";
 import { usePoll } from "../hooks";
+import { ru } from "../ru";
 
 interface ConnectionPayload {
   settings: Record<string, unknown>;
@@ -15,17 +16,17 @@ interface ConnectionPayload {
 }
 
 const FIELDS: FieldSpec[] = [
-  { key: "gateway", label: "Terminal access", type: "select", options: ["mock", "mt5", "remote"], hint: "mock simulates a terminal; mt5 needs Windows; remote uses the bridge on a Windows host. Restart the runner after changing." },
-  { key: "bridge_url", label: "Bridge address", type: "text", hint: "https:// address of the bridge, or http://127.0.0.1 through an SSH or VPN tunnel." },
-  { key: "loop_interval_s", label: "Cycle interval, seconds", type: "number" },
-  { key: "bars_per_timeframe", label: "Bars loaded per timeframe", type: "number", step: 1 },
-  { key: "ai_min_quality", label: "Minimum AI quality score, 0 to 1", type: "number" },
+  { key: "gateway", label: "Доступ к терминалу", type: "select", options: ["mock", "mt5", "remote"], hint: "mock – симуляция терминала; mt5 – нужен Windows; remote – мост на компьютере с Windows. После изменения перезапустите процесс агента." },
+  { key: "bridge_url", label: "Адрес моста", type: "text", hint: "Адрес моста https:// или http://127.0.0.1 через SSH- или VPN-туннель." },
+  { key: "loop_interval_s", label: "Интервал цикла, секунд", type: "number" },
+  { key: "bars_per_timeframe", label: "Свечей на таймфрейм", type: "number", step: 1 },
+  { key: "ai_min_quality", label: "Мин. оценка качества AI, от 0 до 1", type: "number" },
 ];
 
 const MODES = [
-  { mode: "ANALYSIS", title: "Analysis", text: "Analyse and record signals. Never sends orders." },
-  { mode: "DEMO", title: "Demo", text: "Trade only when the terminal reports a demo account." },
-  { mode: "LIVE", title: "Live", text: "Real money. Needs the server flag, a validated strategy, a real account, your password and a typed confirmation." },
+  { mode: "ANALYSIS", title: "Анализ", text: "Анализирует и записывает сигналы. Ордера не отправляет." },
+  { mode: "DEMO", title: "Демо", text: "Торгует, только если терминал сообщает о демо-счёте." },
+  { mode: "LIVE", title: "Реальная торговля", text: "Реальные деньги. Нужны разрешение на сервере, проверенная стратегия, реальный счёт, ваш пароль и подтверждение фразой." },
 ] as const;
 
 export default function Connection() {
@@ -38,48 +39,48 @@ export default function Connection() {
     <>
       <ErrorNote error={error} />
       {data && (
-        <Section title="Terminal">
+        <Section title="Терминал">
           <dl className="facts">
-            <div><dt>Runner</dt><dd className={data.status.runner_alive ? "" : "neg"}>{data.status.runner_alive ? `running, heartbeat ${ago(data.status.heartbeat_at)}` : "not running"}</dd></div>
-            <div><dt>Gateway</dt><dd>{data.status.gateway || "–"}{data.status.gateway === "mock" ? ", simulated terminal, not a real MT5 connection" : ""}</dd></div>
-            <div><dt>Connection</dt><dd className={data.status.connected ? "pos" : "neg"}>{data.status.connected ? "connected" : "disconnected"}</dd></div>
-            <div><dt>Account</dt><dd>{acct ? `${String(acct.login)} on ${String(acct.server)}, ${String(acct.kind).toLowerCase()}, equity ${money(Number(acct.equity))} ${String(acct.currency)}` : "–"}</dd></div>
-            {data.status.last_error && <div><dt>Last error</dt><dd className="neg">{data.status.last_error}</dd></div>}
+            <div><dt>Процесс агента</dt><dd className={data.status.runner_alive ? "" : "neg"}>{data.status.runner_alive ? `работает, обновлено ${ago(data.status.heartbeat_at)}` : "не запущен"}</dd></div>
+            <div><dt>Шлюз</dt><dd>{data.status.gateway || "–"}{data.status.gateway === "mock" ? ", симуляция терминала, не настоящий MT5" : ""}</dd></div>
+            <div><dt>Связь</dt><dd className={data.status.connected ? "pos" : "neg"}>{data.status.connected ? "есть" : "нет"}</dd></div>
+            <div><dt>Счёт</dt><dd>{acct ? `${String(acct.login)}, сервер ${String(acct.server)}, ${ru(String(acct.kind))}, средства ${money(Number(acct.equity))} ${String(acct.currency)}` : "–"}</dd></div>
+            {data.status.last_error && <div><dt>Последняя ошибка</dt><dd className="neg">{data.status.last_error}</dd></div>}
           </dl>
-          <h3 className="sub">Credentials</h3>
+          <h3 className="sub">Данные для входа</h3>
           <p className="muted">
-            Login, password and bridge token are read from environment variables on the server and are never shown or stored by this console.
+            Логин, пароль и токен моста берутся из переменных окружения на сервере. Панель их не показывает и не хранит.
           </p>
           <ul className="secrets">
-            {Object.entries(data.secrets_configured).map(([k, v]) => <li key={k} className={v ? "ok" : ""}>{k}: {v ? "set" : "not set"}</li>)}
+            {Object.entries(data.secrets_configured).map(([k, v]) => <li key={k} className={v ? "ok" : ""}>{k}: {v ? "задано" : "не задано"}</li>)}
           </ul>
         </Section>
       )}
 
-      <Section title="Trading mode">
-        <div className="modes" role="radiogroup" aria-label="Trading mode">
+      <Section title="Режим торговли">
+        <div className="modes" role="radiogroup" aria-label="Режим торговли">
           {MODES.map((m) => {
             const active = status?.mode === m.mode;
             const disabled = !can("admin") || active || (m.mode === "LIVE" && !status?.allow_live_env);
             return (
               <button key={m.mode} role="radio" aria-checked={active} className={`mode mode-${m.mode.toLowerCase()} ${active ? "active" : ""}`} disabled={disabled} onClick={() => setConfirm(m.mode)}>
-                <strong>{m.title}{active ? ", current" : ""}</strong>
+                <strong>{m.title}{active ? ", сейчас" : ""}</strong>
                 <span>{m.text}</span>
-                {m.mode === "LIVE" && !status?.allow_live_env && <small>Disabled on this server (ALLOW_LIVE_TRADING is off).</small>}
+                {m.mode === "LIVE" && !status?.allow_live_env && <small>Отключено на этом сервере (ALLOW_LIVE_TRADING выключен).</small>}
               </button>
             );
           })}
         </div>
-        <p className="muted small">Changing mode pauses the agent. Press Start afterwards to allow new entries.</p>
+        <p className="muted small">При смене режима агент встаёт на паузу. Чтобы разрешить новые сделки, нажмите «Старт».</p>
       </Section>
 
-      <Section title="Symbols">
-        <p className="muted">Use the exact names from your terminal's Market Watch. Changes apply on the next cycle.</p>
+      <Section title="Символы">
+        <p className="muted">Используйте точные названия из «Обзора рынка» терминала. Изменения применятся в следующем цикле.</p>
         <Symbols editable={can("admin")} />
       </Section>
 
       {data && (
-        <Section title="Connection settings">
+        <Section title="Настройки подключения">
           <SettingsForm fields={FIELDS} values={data.settings} editable={can("admin")} onSave={async (changed) => { await put("/connection/", changed); await reload(); }} />
         </Section>
       )}
@@ -87,13 +88,13 @@ export default function Connection() {
       {confirm && (
         <Confirm
           danger={confirm === "LIVE"}
-          title={confirm === "LIVE" ? "Switch to live trading with real money?" : `Switch to ${confirm.toLowerCase()} mode?`}
+          title={confirm === "LIVE" ? "Включить торговлю на реальные деньги?" : `Включить режим «${ru(confirm)}»?`}
           body={confirm === "LIVE"
-            ? <p>The agent will be able to open real positions within the risk limits. Losses are real. The server checks the account type, the strategy validation and your password before applying it.</p>
+            ? <p>Агент сможет открывать реальные позиции в пределах лимитов риска. Убытки будут настоящими. Перед включением сервер проверит тип счёта, проверку стратегии и ваш пароль.</p>
             : <p>{MODES.find((m) => m.mode === confirm)?.text}</p>}
           phrase={confirm === "LIVE" ? "ENABLE LIVE TRADING" : undefined}
           password={confirm === "LIVE"}
-          confirmLabel={confirm === "LIVE" ? "Enable live trading" : `Switch to ${confirm.toLowerCase()}`}
+          confirmLabel={confirm === "LIVE" ? "Включить реальную торговлю" : `Включить режим «${ru(confirm)}»`}
           onConfirm={async ({ phrase, password }) => { await post("/control/mode/", { mode: confirm, confirm: phrase, password }); }}
           onClose={() => setConfirm(null)}
         />

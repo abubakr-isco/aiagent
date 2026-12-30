@@ -26,7 +26,7 @@ html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: "Archivo", system-ui, sans-serif;
+  font-family: "Golos Text", system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;

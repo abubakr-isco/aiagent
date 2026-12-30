@@ -1,5 +1,7 @@
 // Thin API client. The token lives in sessionStorage: it is gone when the tab closes.
 
+import { ruError } from "./ru";
+
 const TOKEN_KEY = "agent-console-token";
 
 export type Role = "viewer" | "operator" | "admin";
@@ -42,12 +44,12 @@ function describe(body: unknown, status: number): string {
   if (body && typeof body === "object") {
     const b = body as Record<string, unknown>;
     if (Array.isArray(b.problems)) return (b.problems as string[]).join("; ");
-    if (typeof b.detail === "string") return b.detail;
+    if (typeof b.detail === "string") return ruError(b.detail);
     return Object.entries(b)
       .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : String(v)}`)
       .join("; ");
   }
-  return `Request failed with status ${status}`;
+  return `Ошибка запроса, код ${status}`;
 }
 
 export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
