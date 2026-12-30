@@ -25,23 +25,23 @@ export function Symbols({ editable }: { editable: boolean }) {
   return (
     <>
       <ErrorNote error={error ?? actionError} />
-      {data?.results.length === 0 && <Empty>No symbols configured. Add the exact names your broker uses.</Empty>}
+      {data?.results.length === 0 && <Empty>Символы не заданы. Добавьте точные названия, как у вашего брокера.</Empty>}
       {data && data.results.length > 0 && (
         <table className="table table-compact">
-          <thead><tr><th>Symbol</th><th>Analysed and traded</th><th className="num">Spread cap, points</th>{editable && <th />}</tr></thead>
+          <thead><tr><th>Символ</th><th>Анализ и торговля</th><th className="num">Лимит спреда, пункты</th>{editable && <th />}</tr></thead>
           <tbody>
             {data.results.map((s) => (
               <tr key={s.id}>
                 <td>{s.name}</td>
                 <td>
-                  <input type="checkbox" checked={s.enabled} disabled={!editable} aria-label={`Enable ${s.name}`}
+                  <input type="checkbox" checked={s.enabled} disabled={!editable} aria-label={`Включить ${s.name}`}
                     onChange={(e) => run(() => api(`/market/symbols/${s.id}/`, { method: "PATCH", json: { enabled: e.target.checked } }))} />
                 </td>
                 <td className="num">
-                  <input type="number" min={1} defaultValue={s.max_spread_points ?? ""} disabled={!editable} placeholder="none" aria-label={`Spread cap for ${s.name}`} style={{ width: 90 }}
+                  <input type="number" min={1} defaultValue={s.max_spread_points ?? ""} disabled={!editable} placeholder="нет" aria-label={`Лимит спреда для ${s.name}`} style={{ width: 90 }}
                     onBlur={(e) => run(() => api(`/market/symbols/${s.id}/`, { method: "PATCH", json: { max_spread_points: e.target.value ? Number(e.target.value) : null } }))} />
                 </td>
-                {editable && <td><button className="link" onClick={() => run(() => api(`/market/symbols/${s.id}/`, { method: "DELETE" }))}>Remove</button></td>}
+                {editable && <td><button className="link" onClick={() => run(() => api(`/market/symbols/${s.id}/`, { method: "DELETE" }))}>Удалить</button></td>}
               </tr>
             ))}
           </tbody>
@@ -49,8 +49,8 @@ export function Symbols({ editable }: { editable: boolean }) {
       )}
       {editable && (
         <form className="filters" style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); if (name) run(() => post("/market/symbols/", { name, enabled: true })).then(() => setName("")); }}>
-          <input value={name} onChange={(e) => setName(e.target.value.trim())} placeholder="e.g. EURUSD.m" aria-label="New symbol name" />
-          <button className="btn" disabled={!name}>Add symbol</button>
+          <input value={name} onChange={(e) => setName(e.target.value.trim())} placeholder="например EURUSD.m" aria-label="Название нового символа" />
+          <button className="btn" disabled={!name}>Добавить символ</button>
         </form>
       )}
     </>

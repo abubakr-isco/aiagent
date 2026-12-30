@@ -4,6 +4,7 @@ import type { Paged, SignalRow } from "../api";
 import { Checks, Empty, ErrorNote, Section, Side, Status } from "../components/ui";
 import { money, pct, price, time } from "../format";
 import { usePoll } from "../hooks";
+import { capital, ru } from "../ru";
 
 const STATUSES = ["", "EXECUTED", "RISK_REJECTED", "AI_REJECTED", "BLOCKED", "ANALYSIS_ONLY", "EXEC_REJECTED", "UNKNOWN"];
 
@@ -12,17 +13,17 @@ function Detail({ s }: { s: SignalRow }) {
     <div className="detail">
       <p>{s.note}</p>
       <div className="detail-grid">
-        <Checks title="Strategy rules" checks={s.checks} />
+        <Checks title="Правила стратегии" checks={s.checks} />
         <div className="checks">
-          <h4>AI assessment, score {s.ai?.score?.toFixed(2)} ({s.ai?.model_version}), regime {s.ai?.regime?.toLowerCase()}</h4>
+          <h4>Оценка AI: {s.ai?.score?.toFixed(2)} ({s.ai?.model_version}), режим рынка: {ru(s.ai?.regime ?? "–")}</h4>
           <ul>
             {s.ai?.reasons_for?.map((r, i) => <li key={`f${i}`} className="ok"><span className="mark">✓</span><span className="check-detail">{r}</span></li>)}
             {s.ai?.reasons_against?.map((r, i) => <li key={`a${i}`} className="fail"><span className="mark">✕</span><span className="check-detail">{r}</span></li>)}
           </ul>
         </div>
-        {s.risk && <Checks title={`Risk manager: ${s.risk.approved ? "approved" : "rejected"}`} checks={s.risk.checks} />}
+        {s.risk && <Checks title={`Риск-менеджер: ${s.risk.approved ? "одобрено" : "отклонено"}`} checks={s.risk.checks} />}
       </div>
-      <p className="muted small">Signal {s.signal_id} from {s.strategy_id} {s.strategy_version} in {s.mode.toLowerCase()} mode</p>
+      <p className="muted small">Сигнал {s.signal_id}, стратегия {s.strategy_id} {s.strategy_version}, режим: {ru(s.mode)}</p>
     </div>
   );
 }
@@ -36,25 +37,25 @@ export default function Signals() {
 
   return (
     <Section
-      title="Trading signals"
+      title="Сигналы"
       aside={
         <div className="filters">
-          <input placeholder="Symbol" value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} aria-label="Filter by symbol" />
-          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
-            {STATUSES.map((s) => <option key={s} value={s}>{s ? s.replace(/_/g, " ").toLowerCase() : "Any status"}</option>)}
+          <input placeholder="Символ" value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} aria-label="Фильтр по символу" />
+          <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Фильтр по статусу">
+            {STATUSES.map((s) => <option key={s} value={s}>{s ? capital(ru(s)) : "Любой статус"}</option>)}
           </select>
         </div>
       }
     >
       <ErrorNote error={error} />
-      {data?.results.length === 0 && <Empty>No signals match these filters.</Empty>}
+      {data?.results.length === 0 && <Empty>Нет сигналов по этим фильтрам.</Empty>}
       {data && data.results.length > 0 && (
         <div className="scroll-x">
           <table className="table">
             <thead>
               <tr>
-                <th>Time</th><th>Symbol</th><th>Side</th><th>TF</th><th className="num">Entry</th><th className="num">Stop loss</th>
-                <th className="num">Take profit</th><th className="num">RR</th><th className="num">Risk</th><th className="num">AI</th><th>Status</th>
+                <th>Время</th><th>Символ</th><th>Направление</th><th>ТФ</th><th className="num">Вход</th><th className="num">Стоп-лосс</th>
+                <th className="num">Тейк-профит</th><th className="num">RR</th><th className="num">Риск</th><th className="num">AI</th><th>Статус</th>
               </tr>
             </thead>
             <tbody>

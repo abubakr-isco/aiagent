@@ -1,12 +1,12 @@
 export function money(v: number | null | undefined, currency = ""): string {
   if (v === null || v === undefined || Number.isNaN(v)) return "–";
-  const s = v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const s = v.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return currency ? `${s} ${currency}` : s;
 }
 
 export function signed(v: number | null | undefined, digits = 2): string {
   if (v === null || v === undefined || Number.isNaN(v)) return "–";
-  const s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const s = Math.abs(v).toLocaleString("ru-RU", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   return `${v > 0 ? "+" : v < 0 ? "−" : ""}${s}`;
 }
 
@@ -24,15 +24,15 @@ export function pct(v: number | null | undefined, digits = 2): string {
 export function time(v: string | null | undefined): string {
   if (!v) return "–";
   const d = new Date(v);
-  return d.toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return d.toLocaleString("ru-RU", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }
 
 export function ago(v: string | null | undefined): string {
-  if (!v) return "never";
+  if (!v) return "никогда";
   const s = Math.round((Date.now() - new Date(v).getTime()) / 1000);
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  return `${Math.round(s / 3600)}h ago`;
+  if (s < 60) return `${s} с назад`;
+  if (s < 3600) return `${Math.round(s / 60)} мин назад`;
+  return `${Math.round(s / 3600)} ч назад`;
 }
 
 export function tone(v: number | null | undefined): string {

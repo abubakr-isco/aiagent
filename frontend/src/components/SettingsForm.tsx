@@ -13,7 +13,7 @@ export interface FieldSpec {
 
 /** Generic form for flat settings objects. Read-only unless `editable`. */
 export function SettingsForm({
-  fields, values, editable, onSave, saveLabel = "Save changes", warning,
+  fields, values, editable, onSave, saveLabel = "Сохранить", warning,
 }: {
   fields: FieldSpec[];
   values: Record<string, unknown>;
@@ -76,12 +76,12 @@ export function SettingsForm({
         <div className="settings-actions">
           {dirty && warning && <p className="caution">{warning}</p>}
           <ErrorNote error={error} />
-          {saved && !dirty && <p className="muted">Saved. The agent applies new settings on its next cycle.</p>}
-          <button className="btn btn-primary" disabled={!dirty || busy}>{busy ? "Saving…" : saveLabel}</button>
-          {dirty && <button type="button" className="btn" onClick={() => setDraft(values)}>Discard</button>}
+          {saved && !dirty && <p className="muted">Сохранено. Агент применит настройки в следующем цикле.</p>}
+          <button className="btn btn-primary" disabled={!dirty || busy}>{busy ? "Сохраняем…" : saveLabel}</button>
+          {dirty && <button type="button" className="btn" onClick={() => setDraft(values)}>Отменить</button>}
         </div>
       )}
-      {!editable && <p className="muted small">Only an admin can change these values.</p>}
+      {!editable && <p className="muted small">Изменять эти значения может только администратор.</p>}
     </form>
   );
 }

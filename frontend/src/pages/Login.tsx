@@ -24,18 +24,18 @@ export default function Login({ onLogin }: { onLogin: (s: Session) => void }) {
   return (
     <div className="login">
       <form onSubmit={submit} className="login-form">
-        <h1>Agent console</h1>
-        <p className="muted">Sign in to monitor and control the trading agent.</p>
+        <h1>Торговый агент</h1>
+        <p className="muted">Войдите, чтобы следить за торговым агентом и управлять им.</p>
         <label className="field">
-          <span>Username</span>
+          <span>Логин</span>
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
         </label>
         <label className="field">
-          <span>Password</span>
+          <span>Пароль</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
         </label>
         <ErrorNote error={error} />
-        <button className="btn btn-primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+        <button className="btn btn-primary" disabled={busy}>{busy ? "Входим…" : "Войти"}</button>
       </form>
     </div>
   );

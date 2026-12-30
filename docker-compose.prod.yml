@@ -1,0 +1,19 @@
+# Production additions for a server that already runs nginx + certbot:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Normally started by deployment/server-setup.sh. Needs Docker Compose 2.24+ (!reset).
+name: ai-trading
+
+services:
+  db:
+    restart: unless-stopped
+
+  backend:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      DJANGO_ALLOWED_HOSTS: ${SITE_DOMAIN:?set SITE_DOMAIN in .env},localhost,127.0.0.1
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${SITE_DOMAIN}
+      DJANGO_SECURE_HTTPS: "true"
+
+  frontend:
+    restart: unless-stopped
